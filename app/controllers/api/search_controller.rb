@@ -1,16 +1,5 @@
-class ApiController < ApplicationController;
-
-
-  def search
-  #   check-in
-  # check-out
-  # guests
-  # city
-  params[:city]
-
-  end
-
-  @listings = [
+class Api::SearchController < ApplicationController
+  LISTINGS = [
     {
       "id": "p1",
       "name": "Downtown Loft",
@@ -219,4 +208,34 @@ class ApiController < ApplicationController;
       "available_to": "2026-01-11"
     }
   ]
+  def index
+    city      = params[:city].downcase
+    check_in  = Date.parse(params[:start_date])
+    check_out = Date.parse(params[:end_date])
+    guests    = params[:guests].to_i
+
+    results = LISTINGS.select do |listing|
+      available_from = Date.parse(listing[:available_from])
+      available_to   = Date.parse(listing[:available_to])
+
+      listing[:city].downcase == city &&
+        guests <= listing[:max_guests] &&
+        available_from <= check_in &&
+        check_out <= available_to
+    end
+
+    results = results.map do |listing|
+      {
+        id: listing[:id],
+        name: listing[:name],
+        city: listing[:city],
+        nightly_price: listing[:nightly_price],
+        max_guests: listing[:max_guests],
+        available_from: listing[:available_from],
+        available_to: listing[:available_to]
+      }
+    end
+
+    render json: { results: results }
+  end
 end

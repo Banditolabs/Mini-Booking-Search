@@ -39,5 +39,6 @@
 .idea/
 .DS_Store
 yarn.lock
+.byebug_history
 
 node_modules/

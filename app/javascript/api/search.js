@@ -1,6 +1,6 @@
 export async function searchListings(params) {
     const query = new URLSearchParams(params).toString();
-    const response = await fetch(`/api/search?${params}`);
+    const response = await fetch(`/api/search?${query}`);
 
     if(!response.ok) {
         throw new Error("Failed to fetch listings");
